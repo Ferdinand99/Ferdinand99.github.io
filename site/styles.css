@@ -162,6 +162,10 @@
   --app: #e9a15b;
   --app-text: light-dark(#8a4a06, #e9a15b);
 }
+.app-puffin {
+  --app: #e8402a;
+  --app-text: light-dark(#c4301b, #ff6a52);
+}
 
 /* Status mapping — one class sets the trio every status-aware component reads. */
 .status-up {
@@ -782,8 +786,7 @@ code.nw {
 }
 /* An announced app: dashed outline, a dimmer glow and icon, and a badge in the
    app's own colour, so it reads as not released yet. */
-.app-hedgerow,
-.app-pigeon {
+.app-hedgerow {
   grid-column: 1 / -1;
 }
 .app-ferret,
