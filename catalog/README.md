@@ -79,19 +79,19 @@ release up within a day.
 
 The token is a fine-grained personal access token with exactly this scope:
 
-- Resource owner: the account that owns the repositories. Repository access: only
-  `Ferdinand99/Ferdinand99.github.io`.
+- For the Ferdinand99 account. Repository access: only `Ferdinand99/Ferdinand99.github.io`.
 - Repository permissions: **Actions: Read and write**, and nothing else (Metadata: read is added
   by GitHub).
 
-What it can do: start, cancel and re-run workflows of this repository, list and disable them. What
-it cannot do: change a file, push, create a release, read a secret or change a setting. A started
-run always uses the workflow file on `main`, and signing needs the `main` branch, so a holder of the
-token cannot make this repository sign or publish anything other than what is on `main`. The worst
-a holder can do is stop the daily run (cancel runs, disable the workflow), which delays the
-catalog until the next run is started. A token with Contents: write
-would be far more powerful (it could change what the catalog lists), which is why that scope is not
-used.
+A run that signs and publishes can only come from `main`: the signing key is in an environment
+that only `main` may use. A holder of the token can start the workflow on any existing branch (it
+then builds without signing and publishes nothing), cancel or disable runs, or re-run an older run
+of `main`. Re-running an older run republishes what `main` held at that time (the site and the
+catalog source), signed again, which is a rollback to something that was once on `main`. They cannot
+add anything that was never on `main`, change a file, push, create a release, read a secret or
+change a setting. The worst case is a rollback to an older published state, or publishing stopped
+until the token is revoked. A token with Contents: write would be far more powerful (it could
+change what the catalog lists), which is why that scope is not used.
 
 ## Publishing a catalog that was signed by hand
 
