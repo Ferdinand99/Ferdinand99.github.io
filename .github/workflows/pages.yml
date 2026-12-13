@@ -108,6 +108,12 @@ jobs:
 
       - name: Build the catalog
         if: steps.source.outputs.manual != 'true'
+        env:
+          # Read by hedgerow-tool from the environment and sent to api.github.com only (never to
+          # another host, never printed). Without it the downloads of the installers are
+          # unauthenticated requests from a shared runner address, which GitHub refuses with 403
+          # or 429 once the common limit is used up. contents: read of the workflow is enough.
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           mkdir -p out
           # Downloads the installers of every app and verifies them against the key of the app.
