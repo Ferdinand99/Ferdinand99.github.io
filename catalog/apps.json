@@ -47,7 +47,11 @@
         }
       },
       "license": "free",
-      "features": []
+      "features": [],
+      "illustration": {
+        "light": "https://hedgerow.tools/assets/apps/nimble-newt-illustration-light.png",
+        "dark": "https://hedgerow.tools/assets/apps/nimble-newt-illustration-light.png"
+      }
     },
     {
       "id": "patient-partridge",
@@ -95,7 +99,105 @@
         }
       },
       "license": "free",
-      "features": []
+      "features": [],
+      "illustration": {
+        "light": "https://hedgerow.tools/assets/apps/patient-partridge-illustration-light.png",
+        "dark": "https://hedgerow.tools/assets/apps/patient-partridge-illustration-light.png"
+      }
+    }
+  ],
+  "news_sources": [
+    {
+      "id": "nimble-newt",
+      "app_name": "Nimble Newt",
+      "repo": "Ferdinand99/Nimble-Newt",
+      "tag_prefix": "v",
+      "app_id": "nimble-newt",
+      "illustration": {
+        "light": "https://hedgerow.tools/assets/apps/nimble-newt-illustration-light.png",
+        "dark": "https://hedgerow.tools/assets/apps/nimble-newt-illustration-light.png"
+      }
+    },
+    {
+      "id": "patient-partridge",
+      "app_name": "Patient Partridge",
+      "repo": "Ferdinand99/Patient-Partridge",
+      "tag_prefix": "v",
+      "app_id": "patient-partridge",
+      "illustration": {
+        "light": "https://hedgerow.tools/assets/apps/patient-partridge-illustration-light.png",
+        "dark": "https://hedgerow.tools/assets/apps/patient-partridge-illustration-light.png"
+      }
+    },
+    {
+      "id": "vigilant-vole",
+      "app_name": "Vigilant Vole",
+      "repo": "Ferdinand99/Vigilant-Vole",
+      "tag_prefix": "v",
+      "illustration": {
+        "light": "https://hedgerow.tools/assets/apps/vigilant-vole-illustration-light.png",
+        "dark": "https://hedgerow.tools/assets/apps/vigilant-vole-illustration-light.png"
+      }
+    },
+    {
+      "id": "faithful-ferret",
+      "app_name": "Faithful Ferret",
+      "repo": "Ferdinand99/Faithful-Ferret",
+      "tag_prefix": "v",
+      "illustration": {
+        "light": "https://hedgerow.tools/assets/apps/faithful-ferret-illustration-light.png",
+        "dark": "https://hedgerow.tools/assets/apps/faithful-ferret-illustration-light.png"
+      }
+    },
+    {
+      "id": "keen-kestrel",
+      "app_name": "Keen Kestrel",
+      "repo": "Ferdinand99/Keen-Kestrel",
+      "tag_prefix": "v",
+      "illustration": {
+        "light": "https://hedgerow.tools/assets/apps/keen-kestrel-illustration-light.png",
+        "dark": "https://hedgerow.tools/assets/apps/keen-kestrel-illustration-light.png"
+      }
+    },
+    {
+      "id": "wise-wren",
+      "app_name": "Wise Wren",
+      "repo": "Ferdinand99/Wise-Wren",
+      "tag_prefix": "v",
+      "illustration": {
+        "light": "https://hedgerow.tools/assets/apps/wise-wren-illustration-light.png",
+        "dark": "https://hedgerow.tools/assets/apps/wise-wren-illustration-light.png"
+      }
+    },
+    {
+      "id": "punctual-puffin",
+      "app_name": "Punctual Puffin",
+      "repo": "Ferdinand99/Punctual-Puffin",
+      "tag_prefix": "v",
+      "illustration": {
+        "light": "https://hedgerow.tools/assets/apps/punctual-puffin-illustration-light.png",
+        "dark": "https://hedgerow.tools/assets/apps/punctual-puffin-illustration-light.png"
+      }
+    },
+    {
+      "id": "mindful-magpie",
+      "app_name": "Mindful Magpie",
+      "repo": "Ferdinand99/Mindful-Magpie",
+      "tag_prefix": "v",
+      "illustration": {
+        "light": "https://hedgerow.tools/assets/apps/mindful-magpie-illustration-light.png",
+        "dark": "https://hedgerow.tools/assets/apps/mindful-magpie-illustration-light.png"
+      }
+    },
+    {
+      "id": "postal-pigeon",
+      "app_name": "Postal Pigeon",
+      "repo": "Ferdinand99/Postal-Pigeon",
+      "tag_prefix": "v",
+      "illustration": {
+        "light": "https://hedgerow.tools/assets/apps/postal-pigeon-illustration-light.png",
+        "dark": "https://hedgerow.tools/assets/apps/postal-pigeon-illustration-light.png"
+      }
     }
   ]
 }

@@ -9,8 +9,8 @@ in the Hedgerow repository. This page is about the part that lives here.
 
 | File | What it is |
 |---|---|
-| `apps.json` | The source of the catalog, written by hand: one entry per app. The version of an app is not in it; the build reads it from the latest release of the app. |
-| `check-source.mjs`, `check-source.test.mjs` | Checks the source before a build (every icon and screenshot it names is a file in `site/`) and finds out whether a pre-signed catalog is waiting in `manual/`. |
+| `apps.json` | The source of the catalog, written by hand: one entry per app, the `news_sources` (which apps' latest GitHub release becomes an item of the launcher's news carousel) and, when needed, `news_overrides` and hand-written `news`. The version of an app is not in it; the build reads it from the latest release of the app. |
+| `check-source.mjs`, `check-source.test.mjs` | Checks the source before a build (every icon, screenshot and illustration it names is a file in `site/`, and every news source reads a repository of `Ferdinand99`) and finds out whether a pre-signed catalog is waiting in `manual/`. |
 | `manual/` | Normally absent. See [Publishing a catalog that was signed by hand](#publishing-a-catalog-that-was-signed-by-hand). |
 
 The catalog itself (`catalog.json` and `catalog.json.sig`) is never checked in. The Pages workflow
@@ -45,8 +45,8 @@ catalog from expiring.
 
 Pull requests run `.github/workflows/catalog-check.yml`, without secrets: it builds the catalog
 with `--no-artifacts`, which fails when an app declares a platform that its `latest.json` has no
-file for, or when `min_version` is above the released version, and it checks that every icon and
-screenshot exists in `site/`.
+file for, or when `min_version` is above the released version, and it checks that every icon,
+screenshot and illustration exists in `site/`. The build step gets the token of the workflow, which the tool sends to api.github.com only; the news sources read the releases of the apps there.
 
 ## Secrets
 
@@ -111,3 +111,23 @@ once a launcher release with new keys is out. A pair expires like any catalog, a
 after it was built. The signature check does not look at time, so the workflow and the pull request
 check read `expires_at` of the pair: they warn when it is less than 7 days away and fail once it
 has passed, so an expired pair is never published again.
+
+## News and illustrations
+
+The launcher shows an illustration per app and a news carousel. Both come from the catalog:
+
+- `illustration` of an app (or of a news source) is `{ light, dark }`, two addresses on
+  `hedgerow.tools`. The files are in `site/assets/apps/` and are named
+  `<app id>-illustration-light.png`. The launcher shows its illustrations on a light banner in both
+  themes, so `dark` points at the same file as `light`; a drawing made for the dark theme can be
+  added later without changing the format. `hedgerow-illustration-light.png` is the launcher's own
+  (its default banner); it is not named in `apps.json`.
+- `news_sources` lists the apps whose latest GitHub release (`v<major>.<minor>.<patch>` tag, not a
+  draft or prerelease) becomes a news item when the catalog is built, with the title
+  `<app> <version>` and the first user-facing feature of the release notes as text. An app with no
+  such release (Mindful Magpie so far: its releases are `extension-v...`) makes no item. See
+  [`docs/catalog.md`](https://github.com/Ferdinand99/Hedgerow/blob/main/docs/catalog.md) for the
+  rules.
+- To say it better than the release notes do, add an entry to `news_overrides` for the source and
+  the exact version (title and text in English and Norwegian). It applies to that version only and
+  can be removed when the next release is out.

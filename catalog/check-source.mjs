@@ -8,10 +8,11 @@
 //    nothing about time, so this script reads `expires_at` of the pair: an expired pair fails (it
 //    would be published again every day and launchers would refuse it), and one that expires
 //    within 7 days gives a warning.
-// 2. Without that pair, every icon and screenshot of catalog/apps.json must be a file under site/
-//    (the catalog points at hedgerow.tools, so a missing file would be a broken image in the
-//    launcher). The pair is published as it is and does not read apps.json, so recovery is not
-//    blocked by the source.
+// 2. Without that pair, every icon, screenshot and illustration of catalog/apps.json (of the apps,
+//    the news sources and the news items) must be a file under site/ (the catalog points at
+//    hedgerow.tools, so a missing file would be a broken image in the launcher), and every news
+//    source must read a repository of the account of the apps. The pair is published as it is and
+//    does not read apps.json, so recovery is not blocked by the source.
 //
 // Prints manual=true or manual=false, and appends the same line to $GITHUB_OUTPUT when it is set.
 import { appendFileSync, existsSync, readFileSync, statSync } from "node:fs";
@@ -19,6 +20,8 @@ import { join, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const HOST = "hedgerow.tools";
+// The account whose releases a news source may read (the tool refuses any other too).
+const OWNER = "Ferdinand99";
 
 function isFile(path) {
   return existsSync(path) && statSync(path).isFile();
@@ -64,26 +67,50 @@ export function checkSource(root, now = new Date()) {
 
   const source = JSON.parse(readFileSync(join(root, "catalog", "apps.json"), "utf8"));
   const siteDir = resolve(root, "site");
+  // Every address that must be a file under site/, with the thing it belongs to.
+  const urls = [];
+  const illustrationOf = (who, item) => {
+    for (const side of ["light", "dark"]) {
+      if (item?.illustration?.[side] !== undefined) {
+        urls.push([who, item.illustration[side]]);
+      }
+    }
+  };
   for (const app of source.apps ?? []) {
-    const urls = [app.icon_url, ...(app.screenshots ?? []).map((s) => s.url)];
-    for (const text of urls) {
-      let url;
-      try {
-        url = new URL(text);
-      } catch {
-        problems.push(`${app.id}: not a URL: ${text}`);
-        continue;
-      }
-      if (url.protocol !== "https:" || url.hostname !== HOST) {
-        problems.push(`${app.id}: ${text} is not an https address on ${HOST}`);
-        continue;
-      }
-      const file = resolve(siteDir, decodeURIComponent(url.pathname).replace(/^\/+/, ""));
-      if (!file.startsWith(siteDir + sep)) {
-        problems.push(`${app.id}: ${text} points outside site/`);
-      } else if (!isFile(file)) {
-        problems.push(`${app.id}: ${text} has no file at site${url.pathname}`);
-      }
+    urls.push([app.id, app.icon_url]);
+    for (const shot of app.screenshots ?? []) {
+      urls.push([app.id, shot.url]);
+    }
+    illustrationOf(app.id, app);
+  }
+  for (const item of source.news ?? []) {
+    illustrationOf(`news ${item.id}`, item);
+  }
+  for (const news of source.news_sources ?? []) {
+    illustrationOf(`news source ${news.id}`, news);
+    const repo = String(news.repo ?? "");
+    const name = repo.slice(OWNER.length + 1);
+    if (!repo.startsWith(`${OWNER}/`) || name === "" || name.includes("/")) {
+      problems.push(`news source ${news.id}: repo ${JSON.stringify(repo)} is not ${OWNER}/<repository>`);
+    }
+  }
+  for (const [who, text] of urls) {
+    let url;
+    try {
+      url = new URL(text);
+    } catch {
+      problems.push(`${who}: not a URL: ${text}`);
+      continue;
+    }
+    if (url.protocol !== "https:" || url.hostname !== HOST) {
+      problems.push(`${who}: ${text} is not an https address on ${HOST}`);
+      continue;
+    }
+    const file = resolve(siteDir, decodeURIComponent(url.pathname).replace(/^\/+/, ""));
+    if (!file.startsWith(siteDir + sep)) {
+      problems.push(`${who}: ${text} points outside site/`);
+    } else if (!isFile(file)) {
+      problems.push(`${who}: ${text} has no file at site${url.pathname}`);
     }
   }
   return { manual: false, problems, warnings };
