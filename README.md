@@ -26,7 +26,8 @@ The license changes above are proposed in draft pull requests and are not effect
 This is the GitHub user site for [@Ferdinand99](https://github.com/Ferdinand99), served at the root of `https://hedgerow.tools/`. The apps' own sites live in their repositories and are served under their paths (`/Vigilant-Vole/`, `/Nimble-Newt/`, `/Keen-Kestrel/`, `/Wise-Wren/`).
 
 - `site/` is the whole website: plain HTML, CSS and a small script, with no build step. It uses the same design tokens and components as the app sites, a self-hosted Inter font and a strict Content Security Policy.
-- `.github/workflows/pages.yml` publishes `site/` on every push to `main` that touches it, or manually from the Actions tab. One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+- `.github/workflows/pages.yml` publishes `site/` and the signed app catalog on every push to `main` that touches them, every day, when an app announces a release, or manually from the Actions tab. One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+- `catalog/` is the source of the catalog that the Hedgerow desktop launcher reads, published at `https://hedgerow.tools/catalog/v1/`. See [`catalog/README.md`](catalog/README.md).
 
 To preview locally, serve the folder with any static server, for example:
 

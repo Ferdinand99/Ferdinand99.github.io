@@ -1,0 +1,33 @@
+name: Install hedgerow-tool
+description: >
+  Builds hedgerow-tool from the Hedgerow repository, pinned to one commit, and puts it on the
+  PATH. This is the only place that names the commit: change it here, in its own pull request,
+  after reading what changed in the tool.
+
+runs:
+  using: composite
+  steps:
+    - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+      with:
+        # The channel the Hedgerow repository pins in its rust-toolchain.toml.
+        toolchain: 1.100.0
+
+    - name: Install hedgerow-tool at the pinned commit
+      shell: bash
+      env:
+        HEDGEROW_TOOL_REV: 70d75e6ab8f95861c471a7104b8343ba276bdad2
+      run: |
+        set -euo pipefail
+        root="$RUNNER_TEMP/hedgerow-tool"
+        # --locked: the dependencies are the ones in the tool's own Cargo.lock. No features are
+        # turned on, so the tool has no test hooks.
+        cargo install --git https://github.com/Ferdinand99/Hedgerow --rev "$HEDGEROW_TOOL_REV" \
+          --locked --root "$root" hedgerow-tool
+        # The hook that lets the tool trust a test certificate exists only in a build with the
+        # feature test-support. Its name is in the binary only if the hook is.
+        if grep -aq HEDGEROW_TOOL_TEST_ROOT "$root/bin/hedgerow-tool"; then
+          echo "::error::The installed hedgerow-tool has the test hook; it must be built without test-support."
+          exit 1
+        fi
+        echo "$root/bin" >> "$GITHUB_PATH"
+        "$root/bin/hedgerow-tool" --version
