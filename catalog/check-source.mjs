@@ -4,7 +4,10 @@
 //   node catalog/check-source.mjs [repository root]
 //
 // 1. The pre-signed pair catalog/manual/catalog.json and catalog.json.sig counts only when both
-//    files are there. One without the other is a mistake and fails.
+//    files are there. One without the other is a mistake and fails. The signature check says
+//    nothing about time, so this script reads `expires_at` of the pair: an expired pair fails (it
+//    would be published again every day and launchers would refuse it), and one that expires
+//    within 7 days gives a warning.
 // 2. Without that pair, every icon and screenshot of catalog/apps.json must be a file under site/
 //    (the catalog points at hedgerow.tools, so a missing file would be a broken image in the
 //    launcher). The pair is published as it is and does not read apps.json, so recovery is not
@@ -21,8 +24,12 @@ function isFile(path) {
   return existsSync(path) && statSync(path).isFile();
 }
 
-export function checkSource(root) {
+const WARN_DAYS = 7;
+const DAY_MS = 24 * 3600 * 1000;
+
+export function checkSource(root, now = new Date()) {
   const problems = [];
+  const warnings = [];
   const manualDir = join(root, "catalog", "manual");
   const hasCatalog = isFile(join(manualDir, "catalog.json"));
   const hasSig = isFile(join(manualDir, "catalog.json.sig"));
@@ -31,10 +38,28 @@ export function checkSource(root) {
       "catalog/manual must hold both catalog.json and catalog.json.sig, or neither: " +
         (hasCatalog ? "the .sig is missing" : "catalog.json is missing"),
     );
-    return { manual: false, problems };
+    return { manual: false, problems, warnings };
   }
   if (hasCatalog && hasSig) {
-    return { manual: true, problems };
+    let expires;
+    try {
+      const pair = JSON.parse(readFileSync(join(manualDir, "catalog.json"), "utf8"));
+      expires = new Date(pair.expires_at);
+    } catch {
+      expires = new Date(Number.NaN);
+    }
+    if (Number.isNaN(expires.getTime())) {
+      problems.push("catalog/manual/catalog.json has no readable expires_at");
+    } else if (expires <= now) {
+      problems.push(
+        `the catalog in catalog/manual expired at ${expires.toISOString()}; sign a new one, or remove the pair so that the catalog is built again`,
+      );
+    } else if (expires.getTime() - now.getTime() < WARN_DAYS * DAY_MS) {
+      warnings.push(
+        `the catalog in catalog/manual expires at ${expires.toISOString()}, in less than ${WARN_DAYS} days; sign a new one in time`,
+      );
+    }
+    return { manual: true, problems, warnings };
   }
 
   const source = JSON.parse(readFileSync(join(root, "catalog", "apps.json"), "utf8"));
@@ -61,11 +86,14 @@ export function checkSource(root) {
       }
     }
   }
-  return { manual: false, problems };
+  return { manual: false, problems, warnings };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  const { manual, problems } = checkSource(resolve(process.argv[2] ?? "."));
+  const { manual, problems, warnings } = checkSource(resolve(process.argv[2] ?? "."));
+  for (const w of warnings) {
+    console.error(`::warning::${w}`);
+  }
   for (const p of problems) {
     console.error(`::error::${p}`);
   }

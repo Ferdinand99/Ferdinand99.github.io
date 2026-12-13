@@ -20,10 +20,11 @@ makes it and publishes it at <https://hedgerow.tools/catalog/v1/catalog.json> an
 ## How it is published
 
 The workflow `.github/workflows/pages.yml` runs when the website or this folder changes on `main`,
-every day at 04:17 UTC, when an app announces a release, and when started by hand.
+every day at 04:17 UTC, when an app starts it after a release, and when started by hand.
 
 1. **Build `hedgerow-tool`** from the Hedgerow repository, at the one commit that
-   `.github/actions/install-hedgerow-tool` names, with `cargo install --locked`.
+   `.github/actions/install-hedgerow-tool` names, with `cargo install --locked`. The checksum of
+   the binary is recorded, and every later job checks it before it runs the binary.
 2. **Build the catalog** from `apps.json`: the tool reads the `latest.json` of every app, downloads
    the installers and checks them against the update key of the app, and sets the version, the
    sequence number and the expiry (30 days). No secrets are used in this job.
@@ -70,11 +71,27 @@ has been released.
 
 ## When an app releases
 
-The release workflow of an app can tell this repository by sending a `repository_dispatch` event of
-type `app-released` with the app id in `client_payload.app` (Nimble Newt and Patient Partridge do
-this when the secret `HUB_DISPATCH_TOKEN` is set in their repositories). Without it the daily run
-picks the release up within a day. The id in the event is only written to the log; the catalog is
-always built from `apps.json` and the releases themselves.
+The release workflow of an app (Nimble Newt and Patient Partridge) can start the Pages workflow
+here once its release is published, so the catalog follows at once instead of with the next daily
+run. It runs `gh workflow run pages.yml --repo Ferdinand99/Ferdinand99.github.io --ref main`, using
+the secret `HUB_DISPATCH_TOKEN` of the app repository. Without that secret the daily run picks the
+release up within a day.
+
+The token is a fine-grained personal access token with exactly this scope:
+
+- Resource owner: the account that owns the repositories. Repository access: only
+  `Ferdinand99/Ferdinand99.github.io`.
+- Repository permissions: **Actions: Read and write**, and nothing else (Metadata: read is added
+  by GitHub).
+
+What it can do: start, cancel and re-run workflows of this repository, list and disable them. What
+it cannot do: change a file, push, create a release, read a secret or change a setting. A started
+run always uses the workflow file on `main`, and signing needs the `main` branch, so a holder of the
+token cannot make this repository sign or publish anything other than what is on `main`. The worst
+a holder can do is stop the daily run (cancel runs, disable the workflow), which delays the
+catalog; the daily run's expiry is the clock that makes this visible. A token with Contents: write
+would be far more powerful (it could change what the catalog lists), which is why that scope is not
+used.
 
 ## Publishing a catalog that was signed by hand
 
@@ -91,4 +108,6 @@ When both files are there, the workflow builds and signs nothing. It runs
 the check fails, nothing is published. Having only one of the two files is an error. The pair is
 published again on every run until it is removed, so remove it (and put the signing secrets back)
 once a launcher release with new keys is out. A pair expires like any catalog, at most 30 days
-after it was built.
+after it was built. The signature check does not look at time, so the workflow and the pull request
+check read `expires_at` of the pair: they warn when it is less than 7 days away and fail once it
+has passed, so an expired pair is never published again.

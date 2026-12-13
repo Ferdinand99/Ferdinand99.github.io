@@ -4,7 +4,8 @@
 #
 # The catalog is built and signed here, never checked in (docs: catalog/README.md):
 #
-#   tool     build hedgerow-tool at the commit that .github/actions/install-hedgerow-tool pins
+#   tool     build hedgerow-tool at the commit that .github/actions/install-hedgerow-tool pins and
+#            record the checksum of the binary (the jobs below check it before they run it)
 #   catalog  build the catalog from catalog/apps.json (no secrets)
 #            or, when catalog/manual holds a catalog that was signed by hand, take that pair as it is
 #   sign     sign the catalog (the only job that reads the signing key; main only)
@@ -25,9 +26,8 @@ on:
   # Keeps the catalog about 29 days from its expiry.
   schedule:
     - cron: "17 4 * * *"
-  # Sent by the release workflow of an app when a release is published.
-  repository_dispatch:
-    types: [app-released]
+  # Started by hand, and by the release workflow of an app when a release is published
+  # (`gh workflow run pages.yml --ref main`, with a token that can only run workflows here).
   workflow_dispatch:
 
 permissions:
@@ -47,11 +47,19 @@ jobs:
     name: Build hedgerow-tool
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    outputs:
+      sha256: ${{ steps.hash.outputs.sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       - uses: ./.github/actions/install-hedgerow-tool
+      - name: Record the checksum of the binary
+        id: hash
+        run: |
+          sum=$(sha256sum "$RUNNER_TEMP/hedgerow-tool/bin/hedgerow-tool" | cut -d' ' -f1)
+          echo "sha256=$sum" >> "$GITHUB_OUTPUT"
+          echo "hedgerow-tool sha256: $sum"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: hedgerow-tool
@@ -74,19 +82,13 @@ jobs:
         with:
           name: hedgerow-tool
           path: ${{ runner.temp }}/tool
-      - name: Put hedgerow-tool on the PATH
+      - name: Put hedgerow-tool on the PATH (only the binary that the tool job built)
+        env:
+          EXPECTED_SHA256: ${{ needs.tool.outputs.sha256 }}
         run: |
+          echo "$EXPECTED_SHA256  $RUNNER_TEMP/tool/hedgerow-tool" | sha256sum --check --strict -
           chmod +x "$RUNNER_TEMP/tool/hedgerow-tool"
           echo "$RUNNER_TEMP/tool" >> "$GITHUB_PATH"
-
-      - name: Say what started the run
-        if: github.event_name == 'repository_dispatch'
-        env:
-          APP: ${{ github.event.client_payload.app }}
-        run: |
-          # Only for the log: the value comes from outside, so it is cut down to what an app id can hold.
-          app=$(printf '%s' "$APP" | tr -cd 'a-z0-9-' | cut -c1-40)
-          echo "A release of '$app' was announced."
 
       - name: Check the source
         id: source
@@ -97,6 +99,8 @@ jobs:
         run: |
           # The recovery path of docs/catalog.md in the Hedgerow repository: nothing is built or
           # signed here, and the pair is checked in the jobs that follow.
+          # check-source.mjs has already refused a pair that is expired and warned about one that
+          # expires within 7 days.
           echo "::warning::catalog/manual holds a catalog that was signed by hand. It is published as it is, and the catalog is not built from catalog/apps.json."
           mkdir -p out
           cp catalog/manual/catalog.json catalog/manual/catalog.json.sig out/
@@ -125,6 +129,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    # No scope of the workflow token is needed: there is no checkout, and artifacts use their own token.
+    permissions: {}
     # The signing key is a secret of this environment. This is the only job that reads it.
     environment: github-pages
     steps:
@@ -136,8 +142,11 @@ jobs:
         with:
           name: catalog-unsigned
           path: out
-      - name: Put hedgerow-tool on the PATH
+      - name: Put hedgerow-tool on the PATH (only the binary that the tool job built)
+        env:
+          EXPECTED_SHA256: ${{ needs.tool.outputs.sha256 }}
         run: |
+          echo "$EXPECTED_SHA256  $RUNNER_TEMP/tool/hedgerow-tool" | sha256sum --check --strict -
           chmod +x "$RUNNER_TEMP/tool/hedgerow-tool"
           echo "$RUNNER_TEMP/tool" >> "$GITHUB_PATH"
 
@@ -183,8 +192,11 @@ jobs:
         with:
           name: catalog-signed
           path: ${{ runner.temp }}/catalog
-      - name: Put hedgerow-tool on the PATH
+      - name: Put hedgerow-tool on the PATH (only the binary that the tool job built)
+        env:
+          EXPECTED_SHA256: ${{ needs.tool.outputs.sha256 }}
         run: |
+          echo "$EXPECTED_SHA256  $RUNNER_TEMP/tool/hedgerow-tool" | sha256sum --check --strict -
           chmod +x "$RUNNER_TEMP/tool/hedgerow-tool"
           echo "$RUNNER_TEMP/tool" >> "$GITHUB_PATH"
 

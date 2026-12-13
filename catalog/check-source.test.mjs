@@ -29,7 +29,7 @@ test("a source whose files all exist passes", () => {
     "site/assets/apps/screens/x/light.png": "png",
   });
   try {
-    assert.deepEqual(checkSource(root), { manual: false, problems: [] });
+    assert.deepEqual(checkSource(root), { manual: false, problems: [], warnings: [] });
   } finally {
     rmSync(root, { recursive: true });
   }
@@ -65,15 +65,55 @@ test("another host and a path that leaves site/ are reported", () => {
   }
 });
 
-test("a complete manual pair is published as it is and the source is not read", () => {
-  const root = repo({
-    "catalog/manual/catalog.json": "{}",
-    "catalog/manual/catalog.json.sig": "sig",
-  });
+const NOW = new Date("2026-12-13T00:00:00Z");
+const pair = (expires) => ({
+  "catalog/manual/catalog.json": JSON.stringify({ expires_at: expires }),
+  "catalog/manual/catalog.json.sig": "sig",
+});
+
+test("a complete manual pair that is far from expiry is published as it is", () => {
+  const root = repo(pair("2027-01-12T00:00:00Z"));
   try {
-    assert.deepEqual(checkSource(root), { manual: true, problems: [] });
+    assert.deepEqual(checkSource(root, NOW), { manual: true, problems: [], warnings: [] });
   } finally {
     rmSync(root, { recursive: true });
+  }
+});
+
+test("a manual pair that expires within 7 days gives a warning", () => {
+  const root = repo(pair("2026-12-19T00:00:00Z"));
+  try {
+    const r = checkSource(root, NOW);
+    assert.equal(r.manual, true);
+    assert.deepEqual(r.problems, []);
+    assert.equal(r.warnings.length, 1);
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
+
+test("an expired manual pair is an error", () => {
+  const root = repo(pair("2026-12-13T00:00:00Z"));
+  try {
+    const r = checkSource(root, NOW);
+    assert.equal(r.problems.length, 1);
+    assert.match(r.problems[0], /expired/);
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
+
+test("a manual catalog without a readable expires_at is an error", () => {
+  for (const text of ["{}", "not json", '{"expires_at":"soon"}']) {
+    const root = repo({
+      "catalog/manual/catalog.json": text,
+      "catalog/manual/catalog.json.sig": "sig",
+    });
+    try {
+      assert.equal(checkSource(root, NOW).problems.length, 1);
+    } finally {
+      rmSync(root, { recursive: true });
+    }
   }
 });
 
