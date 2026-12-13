@@ -9,3 +9,6 @@ Desktop.ini
 node_modules/
 .venv/
 *.log
+
+# The catalog is made by the Pages workflow and never checked in
+site/catalog/

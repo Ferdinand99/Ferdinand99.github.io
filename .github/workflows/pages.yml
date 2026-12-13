@@ -1,5 +1,18 @@
-# Publishes the Hedgerow hub in site/ to GitHub Pages (user site, served at /).
+# Publishes the Hedgerow hub to GitHub Pages (user site, served at /): the website in site/ and
+# the signed catalog of the desktop apps at /catalog/v1/.
 # One-time setup: Settings → Pages → Build and deployment → Source: GitHub Actions.
+#
+# The catalog is built and signed here, never checked in (docs: catalog/README.md):
+#
+#   tool     build hedgerow-tool at the commit that .github/actions/install-hedgerow-tool pins and
+#            record the checksum of the binary (the jobs below check it before they run it)
+#   catalog  build the catalog from catalog/apps.json (no secrets)
+#            or, when catalog/manual holds a catalog that was signed by hand, take that pair as it is
+#   sign     sign the catalog (the only job that reads the signing key; main only)
+#   deploy   verify the pair against the keys built into the launcher, then publish
+#
+# Every step has to succeed. A run that fails publishes nothing, so the site and the catalog that
+# are already published stay as they are until the catalog expires (30 days after it was built).
 name: Pages
 
 on:
@@ -7,13 +20,18 @@ on:
     branches: [main]
     paths:
       - "site/**"
+      - "catalog/**"
       - ".github/workflows/pages.yml"
+      - ".github/actions/**"
+  # Keeps the catalog about 29 days from its expiry.
+  schedule:
+    - cron: "17 4 * * *"
+  # Started by hand, and by the release workflow of an app when a release is published
+  # (`gh workflow run pages.yml --ref main`, with a token that can only run workflows here).
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # One deployment at a time; let an in-progress one finish rather than
 # cancelling it halfway.
@@ -21,21 +39,188 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+env:
+  CATALOG_URL: https://hedgerow.tools/catalog/v1/catalog.json
+
 jobs:
+  tool:
+    name: Build hedgerow-tool
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      sha256: ${{ steps.hash.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install-hedgerow-tool
+      - name: Record the checksum of the binary
+        id: hash
+        run: |
+          sum=$(sha256sum "$RUNNER_TEMP/hedgerow-tool/bin/hedgerow-tool" | cut -d' ' -f1)
+          echo "sha256=$sum" >> "$GITHUB_OUTPUT"
+          echo "hedgerow-tool sha256: $sum"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: hedgerow-tool
+          path: ${{ runner.temp }}/hedgerow-tool/bin/hedgerow-tool
+          if-no-files-found: error
+          retention-days: 1
+
+  catalog:
+    name: Build the catalog
+    needs: tool
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      manual: ${{ steps.source.outputs.manual }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: hedgerow-tool
+          path: ${{ runner.temp }}/tool
+      - name: Put hedgerow-tool on the PATH (only the binary that the tool job built)
+        env:
+          EXPECTED_SHA256: ${{ needs.tool.outputs.sha256 }}
+        run: |
+          echo "$EXPECTED_SHA256  $RUNNER_TEMP/tool/hedgerow-tool" | sha256sum --check --strict -
+          chmod +x "$RUNNER_TEMP/tool/hedgerow-tool"
+          echo "$RUNNER_TEMP/tool" >> "$GITHUB_PATH"
+
+      - name: Check the source
+        id: source
+        run: node catalog/check-source.mjs
+
+      - name: Take the catalog that was signed by hand
+        if: steps.source.outputs.manual == 'true'
+        run: |
+          # The recovery path of docs/catalog.md in the Hedgerow repository: nothing is built or
+          # signed here, and the pair is checked in the jobs that follow.
+          # check-source.mjs has already refused a pair that is expired and warned about one that
+          # expires within 7 days.
+          echo "::warning::catalog/manual holds a catalog that was signed by hand. It is published as it is, and the catalog is not built from catalog/apps.json."
+          mkdir -p out
+          cp catalog/manual/catalog.json catalog/manual/catalog.json.sig out/
+          hedgerow-tool catalog verify --in out/catalog.json --sig out/catalog.json.sig --embedded
+
+      - name: Build the catalog
+        if: steps.source.outputs.manual != 'true'
+        run: |
+          mkdir -p out
+          # Downloads the installers of every app and verifies them against the key of the app.
+          # --previous keeps seq above what the launchers have already seen.
+          hedgerow-tool catalog build --source catalog/apps.json --out out/catalog.json \
+            --previous "$CATALOG_URL"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: catalog-unsigned
+          path: out
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    name: Sign the catalog
+    needs: [tool, catalog]
+    # Only the main branch: the environment allows only main as well.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # No scope of the workflow token is needed: there is no checkout, and artifacts use their own token.
+    permissions: {}
+    # The signing key is a secret of this environment. This is the only job that reads it.
+    environment: github-pages
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: hedgerow-tool
+          path: ${{ runner.temp }}/tool
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: catalog-unsigned
+          path: out
+      - name: Put hedgerow-tool on the PATH (only the binary that the tool job built)
+        env:
+          EXPECTED_SHA256: ${{ needs.tool.outputs.sha256 }}
+        run: |
+          echo "$EXPECTED_SHA256  $RUNNER_TEMP/tool/hedgerow-tool" | sha256sum --check --strict -
+          chmod +x "$RUNNER_TEMP/tool/hedgerow-tool"
+          echo "$RUNNER_TEMP/tool" >> "$GITHUB_PATH"
+
+      - name: Sign the catalog
+        if: needs.catalog.outputs.manual != 'true'
+        env:
+          # Read by hedgerow-tool from the environment; never printed, not given on a command line.
+          CATALOG_SIGNING_KEY: ${{ secrets.CATALOG_SIGNING_KEY }}
+          CATALOG_SIGNING_KEY_PASSWORD: ${{ secrets.CATALOG_SIGNING_KEY_PASSWORD }}
+        run: hedgerow-tool catalog sign --in out/catalog.json --out out/catalog.json.sig
+
+      - name: The pair verifies against the keys built into the launcher
+        run: hedgerow-tool catalog verify --in out/catalog.json --sig out/catalog.json.sig --embedded
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: catalog-signed
+          path: out
+          if-no-files-found: error
+          retention-days: 1
+
   deploy:
     name: Deploy
+    needs: [tool, sign]
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: hedgerow-tool
+          path: ${{ runner.temp }}/tool
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: catalog-signed
+          path: ${{ runner.temp }}/catalog
+      - name: Put hedgerow-tool on the PATH (only the binary that the tool job built)
+        env:
+          EXPECTED_SHA256: ${{ needs.tool.outputs.sha256 }}
+        run: |
+          echo "$EXPECTED_SHA256  $RUNNER_TEMP/tool/hedgerow-tool" | sha256sum --check --strict -
+          chmod +x "$RUNNER_TEMP/tool/hedgerow-tool"
+          echo "$RUNNER_TEMP/tool" >> "$GITHUB_PATH"
 
-      - uses: actions/configure-pages@v6
+      - name: Put the catalog into the site
+        run: |
+          # The catalog is made by this workflow only; a file of that name in the repository would
+          # be published in its place.
+          if [ -n "$(git ls-files site/catalog)" ]; then
+            echo "::error::site/catalog is checked in; the catalog is made by this workflow and must not be."
+            exit 1
+          fi
+          mkdir -p site/catalog/v1
+          cp "$RUNNER_TEMP/catalog/catalog.json" "$RUNNER_TEMP/catalog/catalog.json.sig" site/catalog/v1/
 
-      - uses: actions/upload-pages-artifact@v5
+      # The last check, on the very files that are about to be published. If it fails, nothing is
+      # deployed.
+      - name: The catalog to publish verifies against the keys built into the launcher
+        run: hedgerow-tool catalog verify --in site/catalog/v1/catalog.json --sig site/catalog/v1/catalog.json.sig --embedded
+
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: site
 
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
