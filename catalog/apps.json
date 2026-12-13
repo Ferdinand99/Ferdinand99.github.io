@@ -34,7 +34,7 @@
       ],
       "latest_json_url": "https://github.com/Ferdinand99/Nimble-Newt/releases/latest/download/latest.json",
       "update_pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEExMTA5OEI0NjQyRTNDMkIKUldRclBDNWt0SmdRb1N0R01tTzVxcUk1ZUxzMDJRdnM1K0RGVDg2Yi9xbXUzS2lJUDhMYi9nWEwK",
-      "min_version": "0.5.0",
+      "min_version": "9.0.0",
       "min_launcher_version": "0.1.0",
       "platforms": {
         "windows_x86_64": {
