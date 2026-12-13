@@ -89,7 +89,7 @@ it cannot do: change a file, push, create a release, read a secret or change a s
 run always uses the workflow file on `main`, and signing needs the `main` branch, so a holder of the
 token cannot make this repository sign or publish anything other than what is on `main`. The worst
 a holder can do is stop the daily run (cancel runs, disable the workflow), which delays the
-catalog; the daily run's expiry is the clock that makes this visible. A token with Contents: write
+catalog until the next run is started. A token with Contents: write
 would be far more powerful (it could change what the catalog lists), which is why that scope is not
 used.
 
