@@ -154,6 +154,10 @@
   --app: #8fbf7f;
   --app-text: light-dark(#3a6b2a, #8fbf7f);
 }
+.app-launcher {
+  --app: #8fbf7f;
+  --app-text: light-dark(#3a6b2a, #8fbf7f);
+}
 .app-pigeon {
   --app: #7fb8ff;
   --app-text: light-dark(#1a5fb4, #7fb8ff);
@@ -786,7 +790,8 @@ code.nw {
 }
 /* An announced app: dashed outline, a dimmer glow and icon, and a badge in the
    app's own colour, so it reads as not released yet. */
-.app-hedgerow {
+.app-hedgerow,
+.app-launcher {
   grid-column: 1 / -1;
 }
 .app-ferret,
@@ -853,6 +858,16 @@ code.nw {
   display: block;
   color: var(--muted);
   font-weight: 500;
+}
+.app-note {
+  margin-top: var(--sp-2);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-wrap: pretty;
+}
+.app-note strong {
+  color: var(--text);
+  font-weight: 600;
 }
 .app-links {
   display: flex;
