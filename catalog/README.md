@@ -62,7 +62,9 @@ The public half is `crates/catalog/keys/catalog-primary.pub` in the Hedgerow rep
 
 1. Add or edit its entry in `apps.json`. The update key is the `plugins.updater.pubkey` of the
    app's `tauri.conf.json`. The names and texts need both English (`en`) and Norwegian (`nb`).
-2. Put the icon in `site/assets/apps/<id>.svg` and the screenshots (one light, one dark, PNG) in
+2. Put the icon in `site/assets/apps/<id>.png` (a PNG of 256 x 256 pixels; the launcher draws only
+   PNG from the network, so an SVG icon for the website goes beside it) and the screenshots (one
+   light, one dark, PNG) in
    `site/assets/apps/screens/<id>/`.
 3. Open a pull request. The check tells whether the catalog builds.
 

@@ -12,7 +12,7 @@
         "en": "A small native text editor for Windows and macOS. Tabs that survive a restart, find in files, multiple cursors, macros, and files over 256 MB opened in an instant for reading.",
         "nb": "En liten, nativ tekstredigerer for Windows og macOS. Faner som overlever en omstart, søk i filer, flere markører, makroer og filer over 256 MB som åpnes umiddelbart for lesing."
       },
-      "icon_url": "https://hedgerow.tools/assets/apps/nimble-newt.svg",
+      "icon_url": "https://hedgerow.tools/assets/apps/nimble-newt.png",
       "homepage": "https://hedgerow.tools/Nimble-Newt/",
       "screenshots": [
         {
@@ -64,7 +64,7 @@
         "en": "Read PDFs, mark them up and fill in forms, without an account, a cloud, advertising or tracking. Also makes fillable forms, places a picture of your signature, signs with a certificate and works on pages.",
         "nb": "Les PDF-er, marker dem og fyll ut skjemaer, uten konto, sky, reklame eller sporing. Lager også utfyllbare skjemaer, setter inn et bilde av signaturen din, signerer med sertifikat og jobber med sider."
       },
-      "icon_url": "https://hedgerow.tools/assets/apps/patient-partridge.svg",
+      "icon_url": "https://hedgerow.tools/assets/apps/patient-partridge.png",
       "homepage": "https://hedgerow.tools/Patient-Partridge/",
       "screenshots": [
         {
