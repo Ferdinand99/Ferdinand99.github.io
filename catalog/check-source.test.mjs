@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { checkSource } from "./check-source.mjs";
 
 function repo(files) {
@@ -19,6 +20,78 @@ const app = (icon, shots = []) =>
   JSON.stringify({
     apps: [{ id: "x", icon_url: icon, screenshots: shots.map((url) => ({ url })) }],
   });
+
+function assertPublishedAppLicenses(root, now) {
+  const { manual, problems } = checkSource(root, now);
+  assert.deepEqual(problems, []);
+  // The workflow verifies a manual pair's signature without requiring the source catalog.
+  if (manual) return;
+
+  const { apps } = JSON.parse(readFileSync(join(root, "catalog/apps.json"), "utf8"));
+  // package.json and Cargo manifests at Nimble Newt v0.5.0 and Patient Partridge v0.3.0.
+  for (const id of ["nimble-newt", "patient-partridge"]) {
+    const entry = apps.find((item) => item.id === id);
+    assert.equal(entry?.license_id, "AGPL-3.0-only", id);
+    assert.equal(entry.license, "free", id);
+  }
+}
+
+test("published apps keep their verified SPDX identifiers and free access in automatic mode", () => {
+  assertPublishedAppLicenses(fileURLToPath(new URL("../", import.meta.url)));
+});
+
+test("automatic mode rejects an incorrect identifier in the published app check", () => {
+  const root = repo({
+    "catalog/apps.json": JSON.stringify({
+      apps: ["nimble-newt", "patient-partridge"].map((id) => ({
+        id,
+        icon_url: "https://hedgerow.tools/x.png",
+        license: "free",
+        license_id: id === "nimble-newt" ? "AGPL-3.0-only" : "MIT",
+      })),
+    }),
+    "site/x.png": "png",
+  });
+  try {
+    assert.throws(() => assertPublishedAppLicenses(root), {
+      actual: "MIT",
+      expected: "AGPL-3.0-only",
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("optional license identifiers fit the launcher and sizes come only from the builder", () => {
+  const root = repo({ "catalog/apps.json": "{}", "site/x.png": "png" });
+  const check = (fields) => {
+    const entry = { id: "x", icon_url: "https://hedgerow.tools/x.png", ...fields };
+    writeFileSync(join(root, "catalog/apps.json"), JSON.stringify({ apps: [entry] }));
+    return checkSource(root).problems;
+  };
+  try {
+    for (const license_id of [undefined, "AGPL-3.0-only", "MIT", "a".repeat(64)]) {
+      assert.deepEqual(check({ license_id }), []);
+    }
+    for (const license_id of [
+      null, 7, ["MIT"], "", " MIT", "MIT OR ISC", "-MIT", "MÍT", "a".repeat(65),
+    ]) {
+      assert.match(check({ license_id })[0], /x: license_id/);
+    }
+    assert.match(check({ download_bytes: 0 })[0], /x: download_bytes/);
+    for (const download_bytes of [null, 0, 1024]) {
+      assert.match(check({ platforms: { download_bytes } })[0], /x: platforms\.download_bytes/);
+    }
+    for (const platform of ["windows_x86_64", "darwin_universal"]) {
+      for (const download_bytes of [null, 0, 1024]) {
+        const platforms = { [platform]: { download_bytes } };
+        assert.match(check({ platforms })[0], new RegExp(platform + " download_bytes"));
+      }
+    }
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
 
 test("a source whose files all exist passes", () => {
   const root = repo({
@@ -202,12 +275,23 @@ const pair = (expires) => ({
   "catalog/manual/catalog.json.sig": "sig",
 });
 
-test("a complete manual pair that is far from expiry is published as it is", () => {
-  const root = repo(pair("2027-01-12T00:00:00Z"));
-  try {
-    assert.deepEqual(checkSource(root, NOW), { manual: true, problems: [], warnings: [] });
-  } finally {
-    rmSync(root, { recursive: true });
+test("a complete unexpired manual pair bypasses the automatic app license check", () => {
+  const oldSource = JSON.stringify({
+    apps: ["nimble-newt", "patient-partridge"].map((id) => ({
+      id,
+      icon_url: "https://hedgerow.tools/x.png",
+      license: "free",
+    })),
+  });
+  for (const source of [undefined, "{", oldSource]) {
+    const files = source === undefined ? {} : { "catalog/apps.json": source };
+    const root = repo({ ...pair("2027-01-12T00:00:00Z"), ...files, "site/x.png": "png" });
+    try {
+      assert.deepEqual(checkSource(root, NOW), { manual: true, problems: [], warnings: [] });
+      assertPublishedAppLicenses(root, NOW);
+    } finally {
+      rmSync(root, { recursive: true });
+    }
   }
 });
 

@@ -62,6 +62,10 @@ The public half is `crates/catalog/keys/catalog-primary.pub` in the Hedgerow rep
 
 1. Add or edit its entry in `apps.json`. The update key is the `plugins.updater.pubkey` of the
    app's `tauri.conf.json`. The names and texts need both English (`en`) and Norwegian (`nb`).
+   Keep the access policy (`license`) separate from the optional display identifier (`license_id`).
+   Check the SPDX identifier against the released app's manifests and update the source test.
+   Omit it if unverified. The builder measures `download_bytes` from verified installers.
+   Leave it out of the source, including platform entries.
 2. Put the icon in `site/assets/apps/<id>.png` (a PNG of 256 x 256 pixels; the launcher draws only
    PNG from the network, so an SVG icon for the website goes beside it) and the screenshots (one
    light, one dark, PNG) in
