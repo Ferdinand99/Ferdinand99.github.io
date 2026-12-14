@@ -77,6 +77,23 @@ export function checkSource(root, now = new Date()) {
     }
   };
   for (const app of source.apps ?? []) {
+    // Match the launcher's display limits. Verify the SPDX value against the release separately.
+    if (Object.hasOwn(app, "license_id") &&
+        (typeof app.license_id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9.+-]{0,63}$/.test(app.license_id))) {
+      problems.push(`${app.id}: license_id must be a single license identifier (up to 64 characters)`);
+    }
+    if (Object.hasOwn(app, "download_bytes")) {
+      problems.push(`${app.id}: download_bytes is measured by the catalog builder`);
+    }
+    const platforms = app.platforms ?? {};
+    if (Object.hasOwn(platforms, "download_bytes")) {
+      problems.push(`${app.id}: platforms.download_bytes is measured by the catalog builder`);
+    }
+    for (const [platform, target] of Object.entries(platforms)) {
+      if (Object.hasOwn(target ?? {}, "download_bytes")) {
+        problems.push(`${app.id}: ${platform} download_bytes is measured by the catalog builder`);
+      }
+    }
     urls.push([app.id, app.icon_url]);
     for (const shot of app.screenshots ?? []) {
       urls.push([app.id, shot.url]);

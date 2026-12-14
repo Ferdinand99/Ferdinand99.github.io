@@ -47,6 +47,7 @@
         }
       },
       "license": "free",
+      "license_id": "AGPL-3.0-only",
       "features": [],
       "illustration": {
         "light": "https://hedgerow.tools/assets/apps/nimble-newt-illustration-light.png",
@@ -99,6 +100,7 @@
         }
       },
       "license": "free",
+      "license_id": "AGPL-3.0-only",
       "features": [],
       "illustration": {
         "light": "https://hedgerow.tools/assets/apps/patient-partridge-illustration-light.png",
