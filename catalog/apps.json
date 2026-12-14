@@ -47,7 +47,11 @@
         }
       },
       "license": "free",
-      "features": []
+      "features": [],
+      "illustration": {
+        "light": "https://hedgerow.tools/assets/apps/nimble-newt-illustration-light.png",
+        "dark": "https://hedgerow.tools/assets/apps/nimble-newt-illustration-light.png"
+      }
     },
     {
       "id": "patient-partridge",
@@ -95,7 +99,203 @@
         }
       },
       "license": "free",
-      "features": []
+      "features": [],
+      "illustration": {
+        "light": "https://hedgerow.tools/assets/apps/patient-partridge-illustration-light.png",
+        "dark": "https://hedgerow.tools/assets/apps/patient-partridge-illustration-light.png"
+      }
+    }
+  ],
+  "news_sources": [
+    {
+      "id": "nimble-newt",
+      "app_name": "Nimble Newt",
+      "repo": "Ferdinand99/Nimble-Newt",
+      "tag_prefix": "v",
+      "app_id": "nimble-newt",
+      "illustration": {
+        "light": "https://hedgerow.tools/assets/apps/nimble-newt-illustration-light.png",
+        "dark": "https://hedgerow.tools/assets/apps/nimble-newt-illustration-light.png"
+      }
+    },
+    {
+      "id": "patient-partridge",
+      "app_name": "Patient Partridge",
+      "repo": "Ferdinand99/Patient-Partridge",
+      "tag_prefix": "v",
+      "app_id": "patient-partridge",
+      "illustration": {
+        "light": "https://hedgerow.tools/assets/apps/patient-partridge-illustration-light.png",
+        "dark": "https://hedgerow.tools/assets/apps/patient-partridge-illustration-light.png"
+      }
+    },
+    {
+      "id": "vigilant-vole",
+      "app_name": "Vigilant Vole",
+      "repo": "Ferdinand99/Vigilant-Vole",
+      "tag_prefix": "v",
+      "illustration": {
+        "light": "https://hedgerow.tools/assets/apps/vigilant-vole-illustration-light.png",
+        "dark": "https://hedgerow.tools/assets/apps/vigilant-vole-illustration-light.png"
+      }
+    },
+    {
+      "id": "faithful-ferret",
+      "app_name": "Faithful Ferret",
+      "repo": "Ferdinand99/Faithful-Ferret",
+      "tag_prefix": "v",
+      "illustration": {
+        "light": "https://hedgerow.tools/assets/apps/faithful-ferret-illustration-light.png",
+        "dark": "https://hedgerow.tools/assets/apps/faithful-ferret-illustration-light.png"
+      }
+    },
+    {
+      "id": "keen-kestrel",
+      "app_name": "Keen Kestrel",
+      "repo": "Ferdinand99/Keen-Kestrel",
+      "tag_prefix": "v",
+      "illustration": {
+        "light": "https://hedgerow.tools/assets/apps/keen-kestrel-illustration-light.png",
+        "dark": "https://hedgerow.tools/assets/apps/keen-kestrel-illustration-light.png"
+      }
+    },
+    {
+      "id": "wise-wren",
+      "app_name": "Wise Wren",
+      "repo": "Ferdinand99/Wise-Wren",
+      "tag_prefix": "v",
+      "illustration": {
+        "light": "https://hedgerow.tools/assets/apps/wise-wren-illustration-light.png",
+        "dark": "https://hedgerow.tools/assets/apps/wise-wren-illustration-light.png"
+      }
+    },
+    {
+      "id": "punctual-puffin",
+      "app_name": "Punctual Puffin",
+      "repo": "Ferdinand99/Punctual-Puffin",
+      "tag_prefix": "v",
+      "illustration": {
+        "light": "https://hedgerow.tools/assets/apps/punctual-puffin-illustration-light.png",
+        "dark": "https://hedgerow.tools/assets/apps/punctual-puffin-illustration-light.png"
+      }
+    },
+    {
+      "id": "mindful-magpie",
+      "app_name": "Mindful Magpie",
+      "repo": "Ferdinand99/Mindful-Magpie",
+      "tag_prefix": "v",
+      "illustration": {
+        "light": "https://hedgerow.tools/assets/apps/mindful-magpie-illustration-light.png",
+        "dark": "https://hedgerow.tools/assets/apps/mindful-magpie-illustration-light.png"
+      }
+    },
+    {
+      "id": "postal-pigeon",
+      "app_name": "Postal Pigeon",
+      "repo": "Ferdinand99/Postal-Pigeon",
+      "tag_prefix": "v",
+      "illustration": {
+        "light": "https://hedgerow.tools/assets/apps/postal-pigeon-illustration-light.png",
+        "dark": "https://hedgerow.tools/assets/apps/postal-pigeon-illustration-light.png"
+      }
+    }
+  ],
+  "news_overrides": [
+    {
+      "source": "punctual-puffin",
+      "version": "0.2.0",
+      "title": {
+        "en": "Your own organisation in Punctual Puffin",
+        "nb": "Egen organisasjon i Punctual Puffin"
+      },
+      "text": {
+        "en": "Everyone can now have their own organisation, with separate projects and hours.",
+        "nb": "Alle kan nå ha sin egen organisasjon, med egne prosjekter og timer."
+      }
+    },
+    {
+      "source": "keen-kestrel",
+      "version": "0.11.0",
+      "title": {
+        "en": "A new look for Keen Kestrel",
+        "nb": "Nytt utseende i Keen Kestrel"
+      },
+      "text": {
+        "en": "Errors and analytics now have a side menu and tidier pages, like the rest of Hedgerow.",
+        "nb": "Feil og analyse har fått sidemeny og ryddigere sider, som resten av Hedgerow."
+      }
+    },
+    {
+      "source": "wise-wren",
+      "version": "0.11.0",
+      "title": {
+        "en": "A new look for Wise Wren",
+        "nb": "Nytt utseende i Wise Wren"
+      },
+      "text": {
+        "en": "Docker updates now have a side menu and tidier pages, like the rest of Hedgerow.",
+        "nb": "Docker-oppdateringene har fått sidemeny og ryddigere sider, som resten av Hedgerow."
+      }
+    },
+    {
+      "source": "vigilant-vole",
+      "version": "0.19.0",
+      "title": {
+        "en": "A new look for Vigilant Vole",
+        "nb": "Nytt utseende i Vigilant Vole"
+      },
+      "text": {
+        "en": "Uptime monitoring now has a side menu and tidier pages, like the rest of Hedgerow.",
+        "nb": "Oppetidsovervåkingen har fått sidemeny og ryddigere sider, som resten av Hedgerow."
+      }
+    },
+    {
+      "source": "nimble-newt",
+      "version": "0.5.0",
+      "title": {
+        "en": "Compare with the saved version",
+        "nb": "Sammenlign med lagret versjon"
+      },
+      "text": {
+        "en": "See what has changed in a tab since it was saved, plus extensions and Git changes in the margin.",
+        "nb": "Se hva som er endret i en fane siden den ble lagret, og nå med utvidelser og Git-endringer i margen."
+      }
+    },
+    {
+      "source": "faithful-ferret",
+      "version": "0.15.0",
+      "title": {
+        "en": "Share single items in Faithful Ferret",
+        "nb": "Del enkeltelementer i Faithful Ferret"
+      },
+      "text": {
+        "en": "Share one password or note with another account, end-to-end encrypted.",
+        "nb": "Del ett passord eller notat med en annen konto, ende-til-ende-kryptert."
+      }
+    },
+    {
+      "source": "patient-partridge",
+      "version": "0.3.0",
+      "title": {
+        "en": "Sign and fill in PDFs",
+        "nb": "Signer og fyll ut PDF-er"
+      },
+      "text": {
+        "en": "Add your signature, make fillable forms and move, turn or crop pages.",
+        "nb": "Legg til signaturen din, lag utfyllbare skjemaer og flytt, roter eller beskjær sider."
+      }
+    },
+    {
+      "source": "postal-pigeon",
+      "version": "0.2.0",
+      "title": {
+        "en": "Push notifications for the Sylo app",
+        "nb": "Pushvarsler for Sylo-appen"
+      },
+      "text": {
+        "en": "Postal Pigeon now delivers notifications to the Sylo app for iOS too.",
+        "nb": "Postal Pigeon leverer nå varsler til Sylo-appen for iOS også."
+      }
     }
   ]
 }

@@ -43,4 +43,9 @@ jobs:
       # downloaded here (--no-artifacts); the daily job downloads and verifies them.
       - name: Build the catalog without the installers
         if: steps.source.outputs.manual != 'true'
+        env:
+          # Sent to api.github.com only: the news sources read the releases of the apps there, and
+          # without a token a shared runner address soon gets 403 or 429 (the source is then left
+          # out of the news, with a warning). contents: read is enough.
+          GITHUB_TOKEN: ${{ github.token }}
         run: hedgerow-tool catalog build --source catalog/apps.json --out "$RUNNER_TEMP/catalog.json" --no-artifacts
