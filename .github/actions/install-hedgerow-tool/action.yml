@@ -15,7 +15,7 @@ runs:
     - name: Install hedgerow-tool at the pinned commit
       shell: bash
       env:
-        HEDGEROW_TOOL_REV: 9b5ddfe73d13078710d1b5ba4d32a6a961eecfc1
+        HEDGEROW_TOOL_REV: e131399e26d34dfee0add5e0f0927918375540d4
       run: |
         set -euo pipefail
         root="$RUNNER_TEMP/hedgerow-tool"
