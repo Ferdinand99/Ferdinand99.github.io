@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" class="launcher-site">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'" />
+    <title>Hedgerow desktop launcher</title>
+    <meta name="description" content="Find, open and update official Hedgerow desktop apps on Windows and macOS. Download the launcher and browse published app releases." />
+    <link rel="canonical" href="https://hedgerow.tools/hedgerow/" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="launcher.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner launcher-topbar">
+        <a class="brand" href="../">
+          <img src="../favicon.svg" alt="" width="28" height="28" />
+          <span>Hedgerow</span>
+        </a>
+        <nav class="launcher-nav" aria-label="Launcher">
+          <a class="btn btn-ghost btn-sm" href="#releases">App releases</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="launcher-page wrap" tabindex="-1">
+      <section class="launcher-intro" aria-labelledby="launcher-title">
+        <div class="launcher-copy">
+          <h1 id="launcher-title">Hedgerow desktop launcher</h1>
+          <p class="lead">Find, open and update official Hedgerow apps from one library.</p>
+          <p class="launcher-platforms">Windows 10 or 11 (x64) · macOS 11 or later (Intel and Apple silicon)</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/Ferdinand99/Hedgerow/releases/latest">Download Hedgerow</a>
+            <a class="btn btn-ghost" href="https://github.com/Ferdinand99/Hedgerow/releases/tag/v0.4.0">0.4.0 release notes</a>
+          </div>
+        </div>
+        <img class="launcher-illustration" src="../assets/apps/hedgerow-illustration-light.png" width="1920" height="819" alt="" />
+      </section>
+
+      <section class="launcher-section" aria-labelledby="updates-title">
+        <h2 id="updates-title">Manage updates in one place</h2>
+        <p class="sub">See when your apps were last checked, compare versions and read release notes where available. Update one app or run the eligible updates in sequence. The launcher verifies the catalog and checks installer signatures before installing.</p>
+        <figure class="launcher-demo card">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="../assets/apps/screens/hedgerow/updates-demo-0.3.0-dark.png" />
+            <img src="../assets/apps/screens/hedgerow/updates-demo-0.3.0-light.png" width="1024" height="720" alt="Hedgerow’s Updates page with Check now, two available updates, a download size and release notes for each, and an app managed elsewhere." />
+          </picture>
+          <figcaption>
+            <strong>0.3.0 demo on Windows.</strong> App versions, sizes and release notes are sample data.
+            <span class="launcher-image-links">
+              <a href="../assets/apps/screens/hedgerow/updates-demo-0.3.0-light.png">Light screenshot</a>
+              <a href="../assets/apps/screens/hedgerow/updates-demo-0.3.0-dark.png">Dark screenshot</a>
+            </span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="launcher-section" aria-labelledby="settings-title">
+        <h2 id="settings-title">Background mode and settings</h2>
+        <p class="sub">Turn on background mode to keep Hedgerow running when you close its window. Reopen the window, check for updates or open a favorite from the Windows notification area or macOS menu bar. Background mode, starting at sign-in and starting hidden at sign-in are all off by default. Starting hidden requires a working status icon.</p>
+        <p class="sub">Hedgerow checks for app updates every six hours by default. Switch to hourly or daily checks, or turn off periodic checks. With periodic checks off, Hedgerow still checks at startup, and you can use <strong>Check now</strong> to check manually. Update notifications are off by default. When enabled, selecting a notification opens <strong>Updates</strong>. You choose when to install.</p>
+        <p class="sub">Appearance and language follow your system by default. You can choose light or dark mode and English or Norwegian Bokmål. Save favorites for quick access to installed apps, and see up to 100 recent update results in Settings. Favorites and update history stay on this device.</p>
+      </section>
+
+      <section class="launcher-section" id="releases" aria-labelledby="releases-title">
+        <h2 id="releases-title">App release notes</h2>
+        <p class="sub">A snapshot of published Hedgerow releases checked on <time datetime="2026-12-15">15 December 2026</time>. Each entry links to the project’s original release notes.</p>
+        <ul class="launcher-releases card" role="list">
+          <li>
+            <a href="https://github.com/Ferdinand99/Hedgerow/releases/tag/v0.4.0">Hedgerow 0.4.0</a>
+            <time datetime="2026-12-15">15 Dec 2026</time>
+            <p>Optional background mode, sign-in startup and update notifications, plus favorites and local update history.</p>
+          </li>
+          <li>
+            <a href="https://github.com/Ferdinand99/Hedgerow/releases/tag/v0.3.0">Hedgerow 0.3.0</a>
+            <time datetime="2026-12-15">15 Dec 2026</time>
+            <p>Check for updates and install eligible updates in sequence.</p>
+          </li>
+          <li>
+            <a href="https://github.com/Ferdinand99/Punctual-Puffin/releases/tag/v0.2.0">Punctual Puffin 0.2.0</a>
+            <time datetime="2026-12-13">13 Dec 2026</time>
+          </li>
+          <li>
+            <a href="https://github.com/Ferdinand99/Keen-Kestrel/releases/tag/v0.11.0">Keen Kestrel 0.11.0</a>
+            <time datetime="2026-12-12">12 Dec 2026</time>
+          </li>
+          <li>
+            <a href="https://github.com/Ferdinand99/Wise-Wren/releases/tag/v0.11.0">Wise Wren 0.11.0</a>
+            <time datetime="2026-12-12">12 Dec 2026</time>
+          </li>
+          <li>
+            <a href="https://github.com/Ferdinand99/Vigilant-Vole/releases/tag/v0.19.0">Vigilant Vole 0.19.0</a>
+            <time datetime="2026-12-12">12 Dec 2026</time>
+          </li>
+          <li>
+            <a href="https://github.com/Ferdinand99/Nimble-Newt/releases/tag/v0.5.0">Nimble Newt 0.5.0</a>
+            <time datetime="2026-12-07">7 Dec 2026</time>
+            <p>Compare a tab with its saved copy and edit two tabs side by side.</p>
+          </li>
+          <li>
+            <a href="https://github.com/Ferdinand99/Faithful-Ferret/releases/tag/v0.15.0">Faithful Ferret 0.15.0</a>
+            <time datetime="2026-12-03">3 Dec 2026</time>
+          </li>
+          <li>
+            <a href="https://github.com/Ferdinand99/Mindful-Magpie/releases/tag/extension-v0.4.0">Mindful Magpie browser extension 0.4.0</a>
+            <time datetime="2026-11-08">8 Nov 2026</time>
+          </li>
+          <li>
+            <a href="https://github.com/Ferdinand99/Patient-Partridge/releases/tag/v0.3.0">Patient Partridge 0.3.0</a>
+            <time datetime="2026-11-04">4 Nov 2026</time>
+            <p>Create fillable PDF forms, rearrange pages and check digital signatures.</p>
+          </li>
+          <li>
+            <a href="https://github.com/Ferdinand99/Postal-Pigeon/releases/tag/v0.2.0">Postal Pigeon 0.2.0</a>
+            <time datetime="2026-10-30">30 Oct 2026</time>
+          </li>
+        </ul>
+      </section>
+
+      <footer class="launcher-footer">
+        <a href="../#apps">Explore the Hedgerow apps</a>
+        <a href="../privacy/">Privacy</a>
+      </footer>
+    </main>
+  </body>
+</html>

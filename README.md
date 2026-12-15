@@ -37,6 +37,23 @@ python -m http.server -d site 8000
 
 Then open <http://localhost:8000/>.
 
+## Launcher product page
+
+The [launcher page](site/hedgerow/index.html) is a static overview of the published desktop
+launcher. Its feature overview describes 0.4.0 and the labelled Windows demo screenshots show
+0.3.0. The dated app release list links to published GitHub release notes, independently of the
+signed catalog and its news sources. Verify the release link and UTC publication date before
+publishing an updated entry.
+
+The page works without JavaScript and follows the system color scheme. The demo uses alternative
+text, a caption and links to both screenshots. The product header stays in the page flow as its
+links wrap, and the skip link moves keyboard focus to the main content.
+
+Before publishing, check the Home-to-launcher and download links. Review reflow and visible
+keyboard focus at 320 CSS px and 200% text-only zoom, as well as full-page zoom and both color
+schemes in current browsers. In Safari with VoiceOver, confirm that the release overview is
+announced as a list and that the headings and demo description are available.
+
 ## Support
 
 Hedgerow is built in spare time and is free to use. If you find it useful, you can support it through [GitHub Sponsors](https://github.com/sponsors/Ferdinand99) or [Ko-fi](https://ko-fi.com/ferdinand99). Thank you.

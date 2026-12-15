@@ -1,0 +1,206 @@
+.launcher-site {
+  scroll-padding-block-start: var(--sp-2);
+}
+
+/* Keep the wrapping header in the page flow so it cannot cover anchors or keyboard focus. */
+.launcher-site .topbar {
+  position: static;
+}
+
+.launcher-site .topbar-inner.launcher-topbar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-4);
+  height: auto;
+  min-block-size: var(--topbar-h);
+  padding-block: 6px;
+}
+
+.launcher-topbar .brand,
+.launcher-nav,
+.launcher-site .btn {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.launcher-site .btn {
+  min-block-size: 44px;
+  padding-block: 0.45em;
+  text-align: center;
+}
+
+.launcher-site .skip {
+  top: 0;
+  left: auto;
+  inset-inline-start: max(16px, var(--safe-left));
+  max-inline-size: calc(100% - max(16px, var(--safe-left)) - max(16px, var(--safe-right)));
+  overflow-wrap: anywhere;
+  transform: translateY(calc(-100% - 8px));
+}
+
+.launcher-site .skip:focus {
+  top: calc(var(--safe-top) + 10px);
+  transform: none;
+}
+
+.launcher-page {
+  max-width: 1068px;
+  overflow-wrap: anywhere;
+}
+
+.launcher-page:focus-visible {
+  outline-offset: -4px;
+}
+
+.launcher-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 0.55fr);
+  align-items: center;
+  gap: var(--sp-8);
+  padding-block: clamp(3rem, 7vw, 6rem) var(--sp-12);
+}
+
+.launcher-copy h1 {
+  margin: 0;
+  font-size: clamp(2.45rem, 5.65vw, 4.4rem);
+  font-weight: 780;
+  line-height: 1.02;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+.launcher-copy .lead {
+  margin: var(--sp-5) 0 0;
+}
+
+.launcher-platforms,
+.launcher-demo figcaption,
+.launcher-releases time,
+.launcher-footer {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.launcher-platforms {
+  margin: var(--sp-4) 0 0;
+}
+
+.launcher-copy .hero-actions {
+  justify-content: flex-start;
+}
+
+.launcher-illustration {
+  display: block;
+  width: 100%;
+  border-radius: var(--r-lg);
+}
+
+.launcher-section {
+  margin-block-end: clamp(3rem, 7vw, 5rem);
+}
+
+.launcher-section h2 {
+  margin: 0 0 var(--sp-3);
+  font-size: clamp(1.65rem, 4vw, 2.4rem);
+  letter-spacing: -0.04em;
+  line-height: 1.18;
+}
+
+.launcher-section .sub {
+  margin: 0 0 var(--sp-6);
+  max-inline-size: 66ch;
+}
+
+.launcher-demo {
+  margin: 0;
+  padding: clamp(0.5rem, 2vw, 1rem);
+}
+
+.launcher-demo picture,
+.launcher-demo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.launcher-demo img {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+}
+
+.launcher-demo figcaption {
+  margin: var(--sp-3) var(--sp-2) var(--sp-2);
+}
+
+.launcher-image-links,
+.launcher-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+.launcher-image-links {
+  margin-block-start: var(--sp-2);
+}
+
+.launcher-page a:not(.btn),
+.launcher-footer a {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.launcher-releases {
+  list-style: none;
+  margin: 0;
+  padding: var(--sp-2) var(--sp-5);
+}
+
+.launcher-releases li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-1) var(--sp-4);
+  padding-block: var(--sp-3);
+}
+
+.launcher-releases li + li {
+  border-top: 1px solid var(--line);
+}
+
+.launcher-releases a {
+  font-weight: 650;
+}
+
+.launcher-releases p {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+}
+
+.launcher-footer {
+  border-top: 1px solid var(--line);
+  padding-block: var(--sp-5) var(--sp-8);
+}
+
+@media (max-width: 700px) {
+  .launcher-intro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .launcher-illustration {
+    max-width: 260px;
+  }
+}
+
+@media (max-width: 420px) {
+  .launcher-intro {
+    padding-block-start: var(--sp-6);
+  }
+
+  .launcher-copy h1 {
+    font-size: 1.875rem;
+  }
+}
