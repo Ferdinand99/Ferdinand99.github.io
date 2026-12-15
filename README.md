@@ -37,6 +37,19 @@ python -m http.server -d site 8000
 
 Then open <http://localhost:8000/>.
 
+## Launcher product page
+
+The [launcher page](site/hedgerow/index.html) is a static overview of the published desktop
+launcher. The feature list and labelled demo screenshots describe 0.3.0. Keep future work in the
+planned section. The dated app release list links to published GitHub release notes, independently
+of the signed catalog and its news sources. Check the original release before changing a row.
+
+The page works without JavaScript and follows the system color scheme. The demo uses alternative
+text, a caption and links to both screenshots. Before publishing, verify the Home-to-launcher and
+download links, keyboard focus and skip-link behavior, reflow at a narrow mobile width and at 200%
+zoom, and the light and dark layouts in current browsers. Use a screen reader to check the
+headings, release list and screenshot description.
+
 ## Support
 
 Hedgerow is built in spare time and is free to use. If you find it useful, you can support it through [GitHub Sponsors](https://github.com/sponsors/Ferdinand99) or [Ko-fi](https://ko-fi.com/ferdinand99). Thank you.
