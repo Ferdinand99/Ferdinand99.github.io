@@ -180,15 +180,6 @@
   color: var(--muted);
 }
 
-.launcher-planned {
-  border-inline-start: 3px solid var(--accent-line);
-  padding-inline-start: var(--sp-4);
-}
-
-.launcher-planned p {
-  margin-block-end: 0;
-}
-
 .launcher-footer {
   border-top: 1px solid var(--line);
   padding-block: var(--sp-5) var(--sp-8);
