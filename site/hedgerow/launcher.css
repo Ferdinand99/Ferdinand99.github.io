@@ -1,9 +1,57 @@
-.launcher-topbar {
+.launcher-site {
+  scroll-padding-block-start: var(--sp-2);
+}
+
+/* Keep the wrapping header in the page flow so it cannot cover anchors or keyboard focus. */
+.launcher-site .topbar {
+  position: static;
+}
+
+.launcher-site .topbar-inner.launcher-topbar {
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-4);
+  height: auto;
+  min-block-size: var(--topbar-h);
+  padding-block: 6px;
+}
+
+.launcher-topbar .brand,
+.launcher-nav,
+.launcher-site .btn {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.launcher-site .btn {
+  min-block-size: 44px;
+  padding-block: 0.45em;
+  text-align: center;
+}
+
+.launcher-site .skip {
+  top: 0;
+  left: auto;
+  inset-inline-start: max(16px, var(--safe-left));
+  max-inline-size: calc(100% - max(16px, var(--safe-left)) - max(16px, var(--safe-right)));
+  overflow-wrap: anywhere;
+  transform: translateY(calc(-100% - 8px));
+}
+
+.launcher-site .skip:focus {
+  top: calc(var(--safe-top) + 10px);
+  transform: none;
 }
 
 .launcher-page {
   max-width: 1068px;
+  overflow-wrap: anywhere;
+}
+
+.launcher-page:focus-visible {
+  outline-offset: -4px;
 }
 
 .launcher-intro {
@@ -51,7 +99,6 @@
 
 .launcher-section {
   margin-block-end: clamp(3rem, 7vw, 5rem);
-  scroll-margin-top: calc(var(--topbar-h) + var(--safe-top) + var(--sp-4));
 }
 
 .launcher-section h2 {
@@ -149,10 +196,20 @@
 
 @media (max-width: 700px) {
   .launcher-intro {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .launcher-illustration {
     max-width: 260px;
+  }
+}
+
+@media (max-width: 420px) {
+  .launcher-intro {
+    padding-block-start: var(--sp-6);
+  }
+
+  .launcher-copy h1 {
+    font-size: 1.875rem;
   }
 }

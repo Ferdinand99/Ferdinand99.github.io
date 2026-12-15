@@ -45,10 +45,13 @@ planned section. The dated app release list links to published GitHub release no
 of the signed catalog and its news sources. Check the original release before changing a row.
 
 The page works without JavaScript and follows the system color scheme. The demo uses alternative
-text, a caption and links to both screenshots. Before publishing, verify the Home-to-launcher and
-download links, keyboard focus and skip-link behavior, reflow at a narrow mobile width and at 200%
-zoom, and the light and dark layouts in current browsers. Use a screen reader to check the
-headings, release list and screenshot description.
+text, a caption and links to both screenshots. The product header stays in the page flow as its
+links wrap, and the skip link moves keyboard focus to the main content.
+
+Before publishing, check the Home-to-launcher and download links. Review reflow and visible
+keyboard focus at 320 CSS px and 200% text-only zoom, as well as full-page zoom and both color
+schemes in current browsers. In Safari with VoiceOver, confirm that the release overview is
+announced as a list of ten entries and that the headings and demo description are available.
 
 ## Support
 
